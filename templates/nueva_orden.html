@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+{% set active = 'ordenes' %}
+{% block title %}Nueva Orden — SISTEMA_GESTION_AUTOMOTRIZ{% endblock %}
+{% block head %}<link rel="stylesheet" href="/static/css/nueva-orden.css">{% endblock %}
+{% block page_title %}Nueva Orden{% endblock %}
+
+{% block topbar_actions %}
+<a class="btn btn-ghost" onclick="volverConConfirmacion('/ordenes')"><i class="bi bi-arrow-left"></i> Volver</a>
+{% endblock %}
+
+{% block content %}
+<div class="nueva-orden-layout" id="mainLayout">
+
+  <!-- ── Izquierda: formulario ─────────────── -->
+  <div>
+    <!-- CABECERA -->
+    <div class="card mb-20">
+      <div class="card-header">
+        <span class="card-title"><i class="bi bi-file-text" style="color:var(--primary);margin-right:8px"></i>Cabecera</span>
+        <span id="editBadge" style="display:none" class="badge badge-warning">Editando #<span id="editId"></span></span>
+      </div>
+      <div class="card-body">
+        <input type="hidden" id="ordenId">
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label">Tipo Documento *</label>
+            <select id="fTipo" class="form-select" onchange="onTipoChange()">
+              <option>Presupuesto</option>
+              <option>Factura</option>
+              <option>Nota de Entrega</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">
+              N° Impreso *
+              <button type="button" class="btn btn-ghost btn-sm" style="padding:1px 7px;font-size:10px;margin-left:4px" onclick="sugerirNumero()" title="Sugerir próximo número">
+                ↻ Sugerir
+              </button>
+            </label>
+            <input id="fNumero" class="form-control" placeholder="000001">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Fecha *</label>
+            <input id="fFecha" class="form-control" type="date">
+          </div>
+        </div>
+
+        <!-- N° Orden Taller + Express -->
+        <div class="form-grid-3" id="ordenTallerRow">
+          <div class="form-group">
+            <label class="form-label">N° Orden Taller</label>
+            <input id="fNumOrden" class="form-control" placeholder="7100">
+          </div>
+          <div class="form-group" id="expressRow" style="display:flex;align-items:flex-end;gap:10px">
+            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:4px">
+              <input type="checkbox" id="fExpress" onchange="onExpressChange()" style="width:16px;height:16px">
+              <span class="form-label" style="margin:0">Express <small style="color:var(--text3)">(sin hoja física)</small></span>
+            </label>
+          </div>
+          <div class="form-group" id="kilometrajeGroup" style="display:none">
+            <label class="form-label">Kilometraje</label>
+            <input id="fKilometraje" class="form-control" placeholder="85000" type="text" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')">
+          </div>
+        </div>
+
+        <!-- Placa inteligente -->
+        <div class="form-group">
+          <label class="form-label">Placa del Vehículo</label>
+          <div style="display:flex;gap:10px;align-items:flex-start">
+            <div style="flex:1">
+              <div class="autocomplete-wrapper">
+                <input id="fPlaca" class="form-control" placeholder="Escribe la placa…" autocomplete="off"
+                      oninput="onPlacaInput(this.value)"
+                      style="text-transform:uppercase;font-weight:700;letter-spacing:2px">
+                <div class="autocomplete-list" id="placaAC"></div>
+              </div>
+            </div>
+            <button class="btn btn-ghost" onclick="buscarPlaca()"><i class="bi bi-search"></i></button>
+          </div>
+          <!-- Pill info vehículo -->
+          <div id="vehiculoInfo" style="display:none;margin-top:8px;padding:10px 14px;background:var(--primary-l);border-radius:8px;font-size:13px">
+            <div style="font-weight:600;color:var(--primary)" id="vInfoMain"></div>
+            <div style="color:var(--text2);margin-top:2px"     id="vInfoSub"></div>
+          </div>
+          <!-- Panel cambiar propietario -->
+          <div id="cambioPropPanel" style="display:none;margin-top:6px;background:var(--surface2);border-radius:10px;padding:12px 14px;font-size:13px">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+              <span style="font-weight:600;color:var(--text1)"><i class="bi bi-person-fill-gear" style="margin-right:6px;color:#f59e0b"></i>Cambiar propietario del vehículo</span>
+              <button onclick="cerrarCambioProp()" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px">✕</button>
+            </div>
+            <div style="background:#fef3c7;border-radius:6px;padding:7px 10px;font-size:12px;color:#92400e;margin-bottom:10px">
+              ⚠️ El cambio afecta a esta orden y a todas las que se creen a partir de ahora con esta placa.
+              Las órdenes anteriores conservan al propietario original.
+            </div>
+            <div style="position:relative;margin-bottom:8px">
+              <input id="cambPropInput" class="form-control" style="font-size:13px"
+                placeholder="Buscar nuevo propietario por nombre o RIF..."
+                oninput="buscarNuevoPropietario(this.value)" autocomplete="off">
+              <div id="nuevoPropAC" style="display:none;position:absolute;top:100%;left:0;right:0;z-index:300;background:#fff;border:1px solid var(--border);border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.12);max-height:180px;overflow-y:auto"></div>
+            </div>
+            <div id="nuevoPropSeleccionado" style="display:none;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 12px;font-size:13px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between">
+              <span><b id="nuevoPropNombre"></b> <span id="nuevoPropRif" style="color:var(--text3);margin-left:8px"></span></span>
+              <button onclick="limpiarNuevoProp()" style="background:none;border:none;cursor:pointer;color:var(--text3)">✕</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm btn-primary" id="btnConfirmarProp" onclick="confirmarCambioPropietario()" disabled style="opacity:0.5">
+                <i class="bi bi-check-lg"></i> Confirmar
+              </button>
+              <button class="btn btn-sm btn-ghost" onclick="cerrarCambioProp()">Cancelar</button>
+              <a class="btn btn-sm btn-ghost" href="/clientes" target="_blank" style="font-size:12px">
+                <i class="bi bi-person-plus"></i> Crear cliente nuevo
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-grid-1-2">
+          <div class="form-group">
+            <label class="form-label">Estatus</label>
+            <select id="fEstatus" class="form-select">
+              <option>Pendiente</option>
+              <option>En proceso</option><option>Procesado</option><option>Cancelado</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Mecánicos</label>
+            <div id="mecanicosCheckboxes" style="display:flex;flex-wrap:wrap;gap:6px;min-height:38px;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--surface)">
+              <span style="color:var(--text3);font-size:12px">Cargando...</span>
+            </div>
+            <!-- legacy hidden field para compatibilidad -->
+            <input type="hidden" id="fMecanico" value="POR ASIGNAR">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OBSERVACIONES -->
+    <div class="card mb-20">
+      <div class="card-header">
+        <span class="card-title">
+          <i class="bi bi-chat-left-text" style="color:var(--primary);margin-right:8px"></i>Observaciones
+        </span>
+      </div>
+      <div class="card-body">
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">
+            Notas internas de la orden
+            <small style="color:var(--text3);font-weight:400"> — visible solo en el sistema</small>
+          </label>
+          <textarea
+            id="fObservaciones"
+            class="form-control"
+            rows="3"
+            placeholder="Ej: Cliente solicita revisión de frenos, traer vehículo el lunes por la mañana…"
+            oninput="autoGrowTA(this)"
+            style="resize:vertical;min-height:72px;font-size:13px;line-height:1.5"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- ÍTEMS / SERVICIOS -->
+    <div class="card mb-20">
+      <div class="card-header header-items">
+        <span class="card-title">
+          <i class="bi bi-list-ul" style="color:var(--primary);margin-right:8px"></i>Ítems / Servicios
+        </span>
+        <button class="btn btn-success btn-sm" onclick="addItemRow()">
+          <i class="bi bi-plus-lg"></i> Agregar
+        </button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div style="overflow-x:visible; overflow-y:visible">
+          <table class="orden-items-table">
+            <thead>
+              <tr>
+                <th style="width:34%">Descripción</th>
+                <th style="width:9%">Cant.</th>
+                <th style="width:15%">Precio Unit.</th>
+                <th style="width:13%">Subtotal</th>
+                <th style="width:25%">Tipo / Sumin.</th>
+                <th style="width:4%"></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+        <div style="padding:12px 16px" id="emptyItems">
+          <div class="empty-state" style="padding:24px">
+            <i class="bi bi-box-seam" style="font-size:28px;color:var(--text3)"></i>
+            <p>Agrega ítems con el botón <strong>+ Agregar</strong></p>
+            <p style="font-size:11px;color:var(--text3);margin-top:4px">
+              Escribe libremente · el sistema te sugerirá servicios ya usados
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <button id="save-btn" class="btn btn-primary" onclick="saveOrden()" style="padding:11px 28px;font-size:14px">
+        <i class="bi bi-save"></i> Guardar Orden
+      </button>
+      <a class="btn btn-ghost" style="padding:11px 20px" onclick="volverConConfirmacion('/ordenes')">Cancelar</a>
+    </div>
+  </div>
+
+  <!-- ── Derecha: resumen + cliente ─────────── -->
+  <div class="col-rigth">
+    <div class="resumen-card card mb-20">
+      <div class="card-header"><span class="card-title">Resumen</span></div>
+      <div class="card-body">
+        <div class="resumen-row"><span class="text-muted">Subtotal</span><span id="rSubtotal">0.00</span></div>
+        <div class="resumen-row"><span class="fw-600">Total</span><span class="resumen-total" id="rTotal">0.00</span></div>
+        <div class="resumen-row"><span class="text-muted"># Ítems</span><span id="rItems">0</span></div>
+        <div class="resumen-row" id="rPaginasRow" style="display:none;border-top:1px solid var(--border);padding-top:8px;margin-top:4px">
+          <span class="text-muted"><i class="bi bi-printer" style="font-size:11px"></i> Páginas a imprimir</span>
+          <span id="rPaginas" style="font-weight:700;color:var(--primary)">—</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="clienteCard" style="display:none">
+      <div class="card-header">
+        <span class="card-title"><i class="bi bi-person-circle" style="color:var(--primary);margin-right:6px"></i>Cliente</span>
+        <button class="btn btn-ghost btn-sm" onclick="openCambiarPropietario()" id="btnCambiarProp" title="El vehículo cambió de dueño">
+          <i class="bi bi-person-arrows"></i> Cambiar propietario
+        </button>
+      </div>
+      <div class="card-body" id="clienteInfo"></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── Modal: Cambiar propietario del vehículo ──────────── -->
+<div class="modal-overlay" id="cambiarPropModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title"><i class="bi bi-person-arrows"></i> Cambiar propietario</span>
+      <button class="modal-close" onclick="closeCambiarPropietario()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text2);margin-bottom:12px;font-size:13px">
+        El vehículo <strong id="cpPlacaLabel"></strong> será reasignado al nuevo propietario.<br>
+        Las órdenes anteriores conservarán los datos del dueño original.
+      </p>
+      <div class="form-group">
+        <label class="form-label">Nuevo propietario *</label>
+        <div class="autocomplete-wrapper">
+          <input id="cpCliente" class="form-control" placeholder="Buscar por nombre o RIF…"
+                 autocomplete="off" oninput="buscarClienteAC_cp(this.value)">
+          <div class="autocomplete-list" id="cpClienteAC"></div>
+        </div>
+        <input type="hidden" id="cpClienteId">
+        <button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="openCrearClienteCP()">
+          <i class="bi bi-person-plus"></i> Crear cliente nuevo
+        </button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCambiarPropietario()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarCambiarPropietario()">
+        <i class="bi bi-check-lg"></i> Confirmar cambio
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal: Vehículo no encontrado ───────── -->
+<div class="modal-overlay" id="noVehModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">🚗 Vehículo no encontrado</span>
+      <button class="modal-close" onclick="closeNoVehModal()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <p style="color:var(--text2);margin-bottom:16px">
+        La placa <strong id="placaBusqueda"></strong> no está registrada. ¿Deseas crearla?
+      </p>
+      <div class="form-group">
+        <label class="form-label">Placa</label>
+        <input id="nvPlaca" class="form-control" readonly style="text-transform:uppercase;font-weight:700">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Propietario *</label>
+        <div class="autocomplete-wrapper">
+          <input id="nvCliente" class="form-control" placeholder="Buscar por nombre o RIF…"
+                 autocomplete="off" oninput="buscarClienteAC(this.value)">
+          <div class="autocomplete-list" id="clienteAC"></div>
+        </div>
+        <input type="hidden" id="nvClienteId">
+        <button class="btn btn-ghost btn-sm" style="margin-top:6px" onclick="openCrearCliente()">
+          <i class="bi bi-person-plus"></i> Crear cliente nuevo
+        </button>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Modelo *</label>
+          <input id="nvModelo" class="form-control" placeholder="COROLLA" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Año</label>
+          <input id="nvAnio" class="form-control" type="number" placeholder="2020">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Color</label>
+          <input id="nvColor" class="form-control" placeholder="BLANCO" style="text-transform:uppercase">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeNoVehModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="crearVehiculo()"><i class="bi bi-check-lg"></i> Crear y continuar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal: Crear cliente rápido ──────────── -->
+<div class="modal-overlay" id="crearClienteModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nuevo Cliente</span>
+      <button class="modal-close" onclick="closeCrearCliente()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">RIF / Cédula *</label>
+          <div style="display:flex;gap:6px">
+            <select id="ccRifTipo" class="form-select" style="width:64px;flex-shrink:0">
+              <option>V</option><option>E</option><option>J</option><option>G</option><option>P</option>
+            </select>
+            <input id="ccRif" class="form-control" placeholder="12345678" style="flex:1" type="number" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nombre / Razón Social *</label>
+          <input id="ccNombre" class="form-control" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <div style="display:flex;gap:6px">
+            <input id="ccTelPref" class="form-control" placeholder="0424" maxlength="4" style="width:64px;flex-shrink:0" type="number" inputmode="numeric">
+            <input id="ccTel" class="form-control" placeholder="1234567" style="flex:1" type="number" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dirección</label>
+          <input id="ccDir" class="form-control">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeCrearCliente()">Cancelar</button>
+      <button class="btn btn-primary" onclick="guardarClienteRapido()"><i class="bi bi-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/buscadores.js"></script>
+<script src="/static/js/ordenes.js"></script>
+<script>document.addEventListener('DOMContentLoaded', initNuevaOrden);</script>
+{% endblock %}

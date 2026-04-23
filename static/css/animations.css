@@ -1,0 +1,50 @@
+/* ═══════════════════════════════════════════
+   animations.css — Keyframes y clases de
+   animación para toda la aplicación
+   ═══════════════════════════════════════════ */
+
+/* ── Keyframes ─────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.95); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pageFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Clases reutilizables ──────────────────── */
+.fade-in { animation: fadeIn 350ms ease-out both; }
+
+/*
+  .page usa solo opacity para no crear un stacking context de transform,
+  lo que rompería los modales position:fixed y el z-index de autocompletes.
+*/
+.page { animation: pageFadeIn 350ms ease-out both; }
+
+/* ── Stagger en items grid ─────────────────── */
+.items-grid > *:nth-child(1) { animation: fadeIn 300ms ease-out both .03s; }
+.items-grid > *:nth-child(2) { animation: fadeIn 300ms ease-out both .06s; }
+.items-grid > *:nth-child(3) { animation: fadeIn 300ms ease-out both .09s; }
+.items-grid > *:nth-child(4) { animation: fadeIn 300ms ease-out both .12s; }
+.items-grid > *:nth-child(5) { animation: fadeIn 300ms ease-out both .15s; }
+.items-grid > *:nth-child(6) { animation: fadeIn 300ms ease-out both .18s; }
+.items-grid > *:nth-child(n+7) { animation: fadeIn 300ms ease-out both .21s; }
+
+/* ── Stagger en KPI cards ──────────────────── */
+.kpi-card:nth-child(1) { animation: fadeIn 300ms ease-out both .04s; }
+.kpi-card:nth-child(2) { animation: fadeIn 300ms ease-out both .07s; }
+.kpi-card:nth-child(3) { animation: fadeIn 300ms ease-out both .10s; }
+.kpi-card:nth-child(4) { animation: fadeIn 300ms ease-out both .13s; }
+.kpi-card:nth-child(5) { animation: fadeIn 300ms ease-out both .16s; }
+.kpi-card:nth-child(6) { animation: fadeIn 300ms ease-out both .19s; }

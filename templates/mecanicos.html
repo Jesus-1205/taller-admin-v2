@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% set active = 'mecanicos' %}
+{% block title %}Mecánicos — SISTEMA_GESTION_AUTOMOTRIZ {% endblock %}
+{% block page_title %}Mecánicos{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="/static/css/mecanicos.css">
+{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary btn-sm" onclick="openForm()">
+  <i class="bi bi-plus-lg"></i> Nuevo Mecánico
+</button>
+{% endblock %}
+
+{% block content %}
+
+<div class="mec-grid" id="kpiGrid"></div>
+
+<div class="margen-bottom-24">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title"><i class="bi bi-bar-chart-fill icono-primario"></i>Órdenes y monto por mecánico</span>
+    </div>
+    <div class="card-body"><div class="contenedor-grafico"><canvas id="chartMec"></canvas></div></div>
+  </div>
+
+
+<div class="card mb-20">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-graph-up icono-primario"></i>Tendencia mensual — últimos 6 meses</span>
+  </div>
+  <div class="card-body"><div class="contenedor-grafico-chico"><canvas id="chartTrend"></canvas></div></div>
+</div>
+
+<h3 class="titulo-detalle">Detalle por mecánico</h3>
+<div class="mec-cards" id="mecCards"></div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title"><i class="bi bi-table icono-primario"></i>Resumen tabla</span>
+  </div>
+  <div class="card-body card-body-sin-padding">
+    <table class="tabla-resumen">
+      <thead>
+        <tr>
+          <th class="texto-izquierda">Mecánico</th>
+          <th class="texto-centro">Total</th>
+          <th class="texto-centro">Completadas</th>
+          <th class="texto-derecha">Monto Total</th>
+          <th class="texto-derecha">Promedio</th>
+          <th class="texto-centro"></th>
+        </tr>
+      </thead>
+      <tbody id="mecTable"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal-overlay" id="mecModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="formTitle">Nuevo Mecánico</span>
+      <button class="modal-close" onclick="closeForm()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="mecId">
+      <div class="form-grid-2">
+        <div class="form-group form-group-span">
+          <label class="form-label">Nombre *</label>
+          <input id="fNombre" class="form-control input-mayusculas">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cédula</label>
+          <input id="fCedula" class="form-control" placeholder="V-12.345.678">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <input id="fTelefono" class="form-control" placeholder="0414-0000000">
+        </div>
+        <div class="form-group form-group-span">
+          <label class="form-label">Especialidad</label>
+          <input id="fDescripcion" class="form-control" placeholder="Mecánica Automotriz">
+        </div>
+        <div class="form-group form-group-span">
+          <label class="form-label">Dirección</label>
+          <input id="fDireccion" class="form-control">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeForm()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveMec()"><i class="bi bi-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/static/js/mecanicos.js"></script>
+{% endblock %}

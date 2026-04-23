@@ -1,0 +1,170 @@
+{#
+  templates/impresion/nota_entrega.html
+  Contexto recibido desde imprimir_orden():
+    num, tipo, fecha_str, num_orden_taller, es_express, kilometraje,
+    cli_nombre, cli_rif, cli_dir, cli_tel,
+    veh_modelo, veh_color, veh_anio, veh_placa,
+    mecanico_str,
+    items_json  (JSON string → insertar con | safe en el bloque de datos)
+
+  Nota: actúa como fallback para cualquier tipo de documento que no sea
+  "Factura" ni "Presupuesto".
+
+  Recursos externos:
+    /static/css/impresion/base.css         — toolbar + tabla compartida
+    /static/css/impresion/nota_entrega.css — estilos exclusivos de NE
+    /static/js/impresion/nota_entrega.js   — renderNE + calibración
+#}
+{# ══ Macro: genera una copia del documento (orig o copia) ════════════════
+   Reemplaza la función Python ne_copia(etiqueta, membrete_h, firma_h).
+   Variables de datos vienen del contexto del template. #}
+{% macro ne_copia(etiqueta, membrete_h='4cm', firma_h='1.5cm') %}
+<table class="doc-table">
+<colgroup>
+<col style="width:5%">
+<col style="width:6%">
+<col style="width:16%">
+<col style="width:18%">
+<col style="width:16%">
+<col style="width:15%">
+<col style="width:12%">
+<col style="width:12%">
+</colgroup>
+
+  <!-- ── MEMBRETE (margen superior) ── -->
+  <tbody>
+    <tr><td colspan="8" class="membrete-ne" style="height:{{ membrete_h }};border:none;padding:0"></td></tr>
+  </tbody>
+
+  <!-- ══ RECUADRO 1: Encabezado ══ -->
+  <tbody class="grp-header">
+    <tr class="fdat fhdr">
+      <td colspan="4" class="lbl">Nombre o Razon Social</td>
+      <td colspan="2" class="lbl">Cedula o Rif.:</td>
+      <td class="lbl">FECHA:</td>
+      <td class="lbl val-right">&#160;</td>
+    </tr>
+    <tr class="fdat">
+      <td colspan="4" class="val">{{ cli_nombre }}</td>
+      <td colspan="2" class="val">{{ cli_rif }}</td>
+      <td colspan="2" class="val val-right">{{ fecha_str }}</td>
+    </tr>
+    <tr class="fdat fhdr">
+      <td colspan="5" class="lbl">Domicilio Fiscal:</td>
+      <td colspan="3" class="lbl">Telefono:</td>
+    </tr>
+    <tr class="fdat fdir">
+      <td colspan="5" class="val">{{ cli_dir }}</td>
+      <td colspan="3" class="val">{{ cli_tel }}</td>
+    </tr>
+    <tr class="fdat fveh">
+      <td class="lbl">Modelo</td>
+      <td class="val" colspan="2">{{ veh_modelo }}</td>
+      <td class="lbl">Color</td>
+      <td class="val">{{ veh_color }}</td>
+      <td class="lbl">A&#241;o</td>
+      <td class="val">{{ veh_anio }}</td>
+      <td><span class="lbl">Placa</span>&nbsp;<span class="val">{{ veh_placa }}</span></td>
+    </tr>
+    <tr class="fdat fveh">
+      <td class="lbl">Garantia</td>
+      <td class="val">No</td>
+      <td class="lbl">Kilometraje:</td>
+      <td class="val">{{ kilometraje or "—" }}</td>
+      <td class="lbl">Orden</td>
+      <td class="val">{{ num_orden_taller or "—" }}</td>
+      <td colspan="2"></td>
+    </tr>
+  </tbody>
+
+  <!-- ── Separador ── -->
+  <tbody class="grp-sep"><tr class="fsep"><td colspan="8"></td></tr></tbody>
+
+  <!-- ══ RECUADRO 2: Cabecera tabla ══ -->
+  <tbody class="grp-thead">
+    <tr class="fthead">
+      <td class="c-item">Item</td>
+      <td class="c-cant">Cant.</td>
+      <td colspan="4" class="c-desc">Concepto o Descripcion</td>
+      <td class="c-precio-lbl" id="lblpu">Precio Unitario</td>
+      <td class="c-bs-lbl">Total</td>
+    </tr>
+  </tbody>
+
+  <!-- ══ RECUADRO 3: Ítems (llenado por JS) ══ -->
+  <tbody id="ne-items-{{ etiqueta }}" class="grp-items"></tbody>
+
+  <!-- ══ RECUADRO 4: Totales (llenado por JS) ══ -->
+  <tbody id="ne-totales-{{ etiqueta }}" class="grp-footer"></tbody>
+
+</table>
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>{{ tipo }} #{{ num }}</title>
+<link rel="stylesheet" href="/static/css/impresion/base.css">
+<link rel="stylesheet" href="/static/css/impresion/nota_entrega.css">
+</head>
+<body>
+
+<!-- ══ Barra de calibración (no se imprime) ══ -->
+<div class="cal-toolbar" id="cal-toolbar">
+
+  <span class="cal-title">&#128424; {{ tipo }} #{{ num }}</span>
+
+  <!-- ▲ ORIGINAL (mitad superior) -->
+  <div class="cal-section">
+    <span class="cal-section-label">&#x25B2;&nbsp;Original</span>
+    <div class="cal-group">
+      <span class="cal-field-label">Membrete</span>
+      <button class="adj-btn" onclick="ajustar('orig','membrete',-0.5)" title="-0.5 mm">&#x2212;</button>
+      <input  class="mm-input" id="orig-membrete" type="number" step="0.1" min="0" max="100"
+              oninput="setMM('orig','membrete',this.value)">
+      <span class="mm-unit">mm</span>
+      <button class="adj-btn" onclick="ajustar('orig','membrete', 0.5)" title="+0.5 mm">+</button>
+    </div>
+  </div>
+
+  <!-- ▼ COPIA (mitad inferior) -->
+  <div class="cal-section">
+    <span class="cal-section-label">&#x25BC;&nbsp;Copia</span>
+    <div class="cal-group">
+      <span class="cal-field-label">Membrete</span>
+      <button class="adj-btn" onclick="ajustar('copia','membrete',-0.5)" title="-0.5 mm">&#x2212;</button>
+      <input  class="mm-input" id="copia-membrete" type="number" step="0.1" min="0" max="100"
+              oninput="setMM('copia','membrete',this.value)">
+      <span class="mm-unit">mm</span>
+      <button class="adj-btn" onclick="ajustar('copia','membrete', 0.5)" title="+0.5 mm">+</button>
+    </div>
+  </div>
+
+  <button class="btn-copy" onclick="copiarValoresCal()" title="Copiar valores listos para pegar en nota_entrega.html">
+    &#x1F4CB; Copiar valores
+  </button>
+  <button class="btn-fix" id="ne-btn-fix" onclick="fijarNE()" title="Guardar como medidas predeterminadas">
+    &#x1F4BE; Fijar
+  </button>
+  <button class="btn-imp" onclick="window.print()">&#128424; Imprimir</button>
+
+  <span style="margin-left:auto;color:#475569;font-size:9px;white-space:nowrap">
+    &#x26A0;&#xFE0F; M&#225;rgenes &#x2192; <strong style="color:#fbbf24">Ninguno</strong> al imprimir
+  </span>
+</div>
+
+<div class="hoja">
+  <div class="copia-wrap copia-orig">{{ ne_copia("orig",  "3.6cm", "0.9cm") }}</div>
+  <div class="separador-corte"></div>
+  <div class="copia-wrap copia-copy">{{ ne_copia("copia", "3.0cm", "1.6cm") }}</div>
+</div>
+
+<!-- Datos inyectados por el servidor — deben cargarse ANTES de nota_entrega.js -->
+<script>
+const ITEMS   = {{ items_json | safe }};
+const NUM_DOC = "{{ num }}";
+const TIPO    = "{{ tipo }}";
+</script>
+<script src="/static/js/impresion/nota_entrega.js" defer></script>
+</body>
+</html>

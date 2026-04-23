@@ -1,0 +1,61 @@
+/* ═══════════════════════════════════════════
+   utilities.css — Clases de utilidad y grids
+   ═══════════════════════════════════════════ */
+
+/* ── Form grids ────────────────────────────── */
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr;     gap: 0 16px; }
+.form-grid-1-2 { display: grid; grid-template-columns: 1fr 2fr; gap: 0 16px; }
+.form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 16px; }
+
+/* ── Texto ─────────────────────────────────── */
+.text-primary { color: var(--primary) !important; }
+.text-muted   { color: var(--text3)   !important; }
+
+/* ── Tipografía ────────────────────────────── */
+.fw-600 { font-weight: 600; }
+
+/* ── Espaciado ─────────────────────────────── */
+.mb-20 { margin-bottom: 20px; }
+
+/* Contenedor de la píldora */
+.pill-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0; 
+    cursor: pointer;
+    padding: 4px 10px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: var(--surface2);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 200ms ease-out, color 200ms ease-out, border-color 200ms ease-out;
+    user-select: none;
+    color: var(--text-muted);
+}
+
+/* Ocultar el radio/checkbox original pero mantener accesibilidad */
+.pill-option input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* Estado cuando el input interno está seleccionado */
+.pill-option:has(input:checked) {
+    background: var(--primary-light, #e0e7ff); /* Un tono suave del primario */
+    border-color: var(--primary);
+    color: var(--primary);
+    transform: scale(1.05); /* Pequeño bounce */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+/* Variación específica para "Cliente suministra" (Amarillo/Ámbar) */
+.pill-option.warning-pill:has(input:checked) {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #b45309;
+}

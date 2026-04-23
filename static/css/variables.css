@@ -1,0 +1,45 @@
+/* ═══════════════════════════════════════════
+   variables.css — Design tokens globales
+   ═══════════════════════════════════════════ */
+
+:root {
+  /* Colores de fondo */
+  --bg:       #f0f4f8;
+  --surface:  #ffffff;
+  --surface2: #f1f5f9;
+  --border:   #c8d6e5;
+
+  /* Texto */
+  --text:  #0f172a;
+  --text2: #475569;
+  --text3: #94a3b8;
+
+  /* Primario */
+  --primary:   #6366f1;
+  --primary-l: #eef2ff;
+  --primary-d: #4f46e5;
+
+  /* Estados */
+  --success:   #10b981;
+  --success-l: #d1fae5;
+  --warning:   #f59e0b;
+  --warning-l: #fef3c7;
+  --danger:    #ef4444;
+  --danger-l:  #fee2e2;
+  --info:      #3b82f6;
+  --info-l:    #dbeafe;
+
+  /* Layout */
+  --sidebar-w: 220px;
+  --topbar-h:  60px;
+
+  /* Forma */
+  --radius:    12px;
+  --radius-sm: 8px;
+
+  /* Sombras */
+  --shadow:    0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.06);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,.04), 0 2px 4px -1px rgba(0,0,0,.03), 0 10px 15px -3px rgba(0,0,0,.06);
+  --shadow-lg: 0 10px 25px -5px rgba(0,0,0,.08), 0 8px 10px -6px rgba(0,0,0,.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,.1), 0 10px 10px -5px rgba(0,0,0,.04);
+}

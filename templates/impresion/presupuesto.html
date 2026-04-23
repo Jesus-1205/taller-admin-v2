@@ -1,0 +1,151 @@
+{#
+  templates/impresion/presupuesto.html
+  Contexto recibido desde imprimir_orden():
+    num, fecha_str, es_express, num_orden_taller,
+    cli_nombre, cli_rif, cli_dir, cli_tel,
+    veh_modelo, veh_color, veh_anio, veh_placa,
+    mecanicos_lista  (list[str]),
+    logo_b64         (base64 string o ""),
+    items_json       (JSON string → insertar con | safe en el bloque de datos)
+
+  Datos de empresa (vienen de .env vía settings, nunca hardcodeados):
+    empresa_nombre, empresa_rif,
+    empresa_dir1, empresa_dir2,
+    empresa_tel1, empresa_tel2,
+    empresa_email
+
+  Recursos externos:
+    /static/css/impresion/presupuesto.css — layout completo (independiente)
+    /static/js/impresion/presupuesto.js   — render de tabla + auto-print
+#}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Presupuesto #{{ num }}</title>
+<link rel="stylesheet" href="/static/css/impresion/presupuesto.css">
+</head>
+<body>
+
+<div class="hoja">
+
+  <!-- ══ CABECERA: Logo + Empresa + Número ══ -->
+  <div class="pres-header">
+    {% if logo_b64 %}
+    <img class="pres-logo" src="data:image/webp;base64,{{ logo_b64 }}" alt="Logo">
+    {% endif %}
+    <div class="pres-empresa">
+      <div class="enom">{{ empresa_nombre }}</div>
+      <div class="erif">RIF: {{ empresa_rif }}</div>
+      {% if empresa_dir1 %}<div class="edat">{{ empresa_dir1 }}</div>{% endif %}
+      {% if empresa_dir2 %}<div class="edat">{{ empresa_dir2 }}</div>{% endif %}
+      {% if empresa_tel1 and empresa_tel2 %}
+      <div class="edat">{{ empresa_tel1 }} &nbsp;/&nbsp; {{ empresa_tel2 }}</div>
+      {% elif empresa_tel1 %}
+      <div class="edat">{{ empresa_tel1 }}</div>
+      {% endif %}
+      {% if empresa_email %}<div class="edat">{{ empresa_email }}</div>{% endif %}
+    </div>
+    <div class="pres-numblock">
+      <div class="pres-ptitle">PRESUPUESTO</div>
+      <div class="pres-num-lbl">N&#186;</div>
+      <div class="pres-num-id">{{ num }}</div>
+      <div class="pres-num-lbl">N&#186; Orden Taller:
+        {% if es_express %}EXPRESS{% else %}{{ num_orden_taller or "—" }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ META: Fecha + Cliente ══ -->
+  <div class="pres-meta">
+    <table>
+      <tr>
+        <td class="pm-lbl" style="width:12%">FECHA:</td>
+        <td class="pm-val" style="width:38%">{{ fecha_str }}</td>
+        <td class="pm-lbl" style="width:12%">Nombre o Raz&#243;n Social:</td>
+        <td class="pm-val">{{ cli_nombre }}</td>
+      </tr>
+      <tr>
+        <td class="pm-lbl">Rif.:</td>
+        <td class="pm-val">{{ cli_rif }}</td>
+        <td class="pm-lbl">Tel&#233;fono:</td>
+        <td class="pm-val">{{ cli_tel }}</td>
+      </tr>
+      <tr>
+        <td class="pm-lbl">Direcci&#243;n:</td>
+        <td class="pm-val" colspan="3" style="white-space:normal">{{ cli_dir }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ══ VEHÍCULO ══ -->
+  <div class="pres-veh">
+    <div class="pv-title">Descripci&#243;n del Veh&#237;culo</div>
+    <table>
+      <tr>
+        <td class="pm-lbl" style="width:8%">Modelo:</td>
+        <td class="pm-val" style="width:22%">{{ veh_modelo }}</td>
+        <td class="pm-lbl" style="width:8%">Color:</td>
+        <td class="pm-val" style="width:18%">{{ veh_color }}</td>
+        <td class="pm-lbl" style="width:6%">A&#241;o:</td>
+        <td class="pm-val" style="width:14%">{{ veh_anio }}</td>
+        <td class="pm-lbl" style="width:8%">Placa:</td>
+        <td class="pm-val">{{ veh_placa }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ══ ÍTEMS ══ -->
+  <div class="pres-items">
+    <table>
+      <thead>
+        <tr>
+          <td class="pi-num">N&#186;</td>
+          <td class="pi-cant">Cant.</td>
+          <td class="pi-desc">Concepto o Descripci&#243;n</td>
+          <td class="pi-unit">Unitario</td>
+          <td class="pi-tot">Total $</td>
+        </tr>
+      </thead>
+      <tbody id="pres-tbody"></tbody>
+      <tfoot id="pres-tfoot"></tfoot>
+    </table>
+  </div>
+
+  <!-- ══ FOOTER: Advertencias + Mecánicos ══ -->
+  <div class="pres-footer">
+    <div class="pres-importante">
+      <b>IMPORTANTE:</b><br>
+      &#x2022; PRESUPUESTO V&#193;LIDO POR 2 HORAS CONTINUAS&hellip; SUJETO A CAMBIO SIN PREVIO AVISO.<br>
+      &#x2022; NO FINANCIAMOS REPUESTO SIN EXCEPCI&#211;N.<br>
+      &#x2022; EL COSTO DIARIO DEL PUESTO DE SERVICIO ES DE 9$ POR DEMORAS OCASIONADAS NO INHERENTES AL TALLER.<br>
+      &#x2022; DEBE SUMINISTRAR LA TOTALIDAD DEL MONTO DE LOS REPUESTOS.<br>
+      &#x2022; PARA RETIRAR EL VEH&#205;CULO SE DEBE CANCELAR LA TOTALIDAD DEL SERVICIO PRESTADO.
+    </div>
+    <div class="pres-aprobado">
+      <div class="pa-title">MEC&#193;NICOS ASIGNADOS</div>
+      <div class="pa-mec">
+        <span class="pa-lbl">1.</span>
+        <span class="pa-line">{{ mecanicos_lista[0] if mecanicos_lista|length > 0 else '' }}</span>
+      </div>
+      <div class="pa-mec">
+        <span class="pa-lbl">2.</span>
+        <span class="pa-line">{{ mecanicos_lista[1] if mecanicos_lista|length > 1 else '' }}</span>
+      </div>
+      <div class="pa-mec">
+        <span class="pa-lbl">3.</span>
+        <span class="pa-line">{{ mecanicos_lista[2] if mecanicos_lista|length > 2 else '' }}</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Datos inyectados por el servidor — deben cargarse ANTES de presupuesto.js -->
+<script>
+const ITEMS = {{ items_json | safe }};
+const NUM   = "{{ num }}";
+</script>
+<script src="/static/js/impresion/presupuesto.js" defer></script>
+</body>
+</html>

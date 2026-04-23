@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+{% set active = 'historico' %}
+{% block title %}Historial Anterior — SISTEMA_GESTION_AUTOMOTRIZ{% endblock %}
+{% block page_title %}Archivo Histórico{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="/static/css/historico.css">
+{% endblock %}
+
+{% block content %}
+<div class="h-banner">
+  <svg class="h-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+    <path d="M21 8v8a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h2M12 3v8M12 12h.01M18 15h.01"/>
+  </svg>
+  <span>Archivo histórico <strong>2017 – 2025</strong> importado desde Excel</span>
+</div>
+
+<!-- Buscador -->
+<div class="filter-row">
+  <div class="search-group">
+    <div class="search-input-wrapper">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+      </svg>
+      <input id="hSearch" type="text" class="search-field"
+             placeholder="Cédula / RIF, placa, nombre, N° factura…"
+             onkeydown="if(event.key==='Enter') buscar()">
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button class="btn btn-primary" onclick="buscar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      Buscar
+    </button>
+    <button class="btn btn-ghost" onclick="limpiar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Filtros por tipo -->
+<div class="filter-tabs">
+  <button id="filtro-todos" class="filter-tab active" onclick="setFiltro('')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Todos
+  </button>
+  <button id="filtro-factura" class="filter-tab" onclick="setFiltro('Factura')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+    Facturas
+  </button>
+  <button id="filtro-nota" class="filter-tab" onclick="setFiltro('Nota de Entrega')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+    Notas de Entrega
+  </button>
+  <button id="filtro-presupuesto" class="filter-tab" onclick="setFiltro('Presupuesto')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+    Presupuestos
+  </button>
+</div>
+
+<!-- Estado vacío -->
+<div id="hEstado" class="h-state-empty">
+  <svg class="h-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+  </svg>
+  <p>Cargando…</p>
+</div>
+
+<div id="hSinResultados" class="h-state-empty" style="display:none">
+  <svg class="h-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M21 21l-6-6M3 8a5 5 0 0110 0 5 5 0 010 10M8 8V4M4 8h4"/>
+  </svg>
+  <p>No se encontraron registros</p>
+</div>
+
+<!-- Info de página + resultados -->
+<div id="hInfo" class="results-info">
+  <span id="hInfoTexto"></span>
+</div>
+
+<!-- Grid de tarjetas -->
+<div id="hGrid" class="records-grid"></div>
+
+<!-- Paginación -->
+<div id="hPaginacion" class="pagination"></div>
+
+<!-- Modal - usando clases globales -->
+<div class="modal-overlay" id="hModal" onclick="closeHModalOutside(event)">
+  <div class="modal modal-lg h-modal">
+    <div class="modal-header">
+      <span class="modal-title" id="hModalTitle">Detalle</span>
+      <button class="modal-close" onclick="closeHModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="hModalBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Estado global ────────────────────────────────────────────────────────────
+let hResultados = [];
+let hFiltroTipo = '';
+let hPaginaActual = 1;
+const H_LIMIT = 25;
+let hTotalPages = 1;
+let hTotal = 0;
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function fmtFecha(f) {
+  if (!f) return '—';
+  const s = String(f).split('T')[0].split('-');
+  return s.length === 3 ? `${s[2]}/${s[1]}/${s[0]}` : f;
+}
+
+function fmtNum(v) {
+  if (v === null || v === undefined || v === '') return '—';
+  const n = parseFloat(v);
+  return isNaN(n) ? String(v) : n.toLocaleString('es-VE');
+}
+
+function badgeTipo(tipo) {
+  const map = {'Factura':'badge-success','Nota de Entrega':'badge-info','Presupuesto':'badge-warning'};
+  return `<span class="badge ${map[tipo]||'badge-neutral'}">${tipo}</span>`;
+}
+
+function htmlEscape(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Filtro por tipo ───────────────────────────────────────────────────────────
+function setFiltro(tipo) {
+  hFiltroTipo = tipo;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  const ids = {'':'filtro-todos','Factura':'filtro-factura','Nota de Entrega':'filtro-nota','Presupuesto':'filtro-presupuesto'};
+  document.getElementById(ids[tipo]).classList.add('active');
+  hPaginaActual = 1;
+  cargarDatos();
+}
+
+// ── URL de búsqueda ───────────────────────────────────────────────────────────
+function buildURL(page) {
+  const q = document.getElementById('hSearch').value.trim();
+  const params = new URLSearchParams({ page, limit: H_LIMIT });
+  if (q) params.set('q', q);
+  if (hFiltroTipo) params.set('tipo', hFiltroTipo);
+  return `/api/historico/buscar?${params}`;
+}
+
+// ── Carga de datos ────────────────────────────────────────────────────────────
+async function cargarDatos(page) {
+  page = page || hPaginaActual;
+  hPaginaActual = page;
+
+  const grid = document.getElementById('hGrid');
+  const estado = document.getElementById('hEstado');
+  const sinRes = document.getElementById('hSinResultados');
+  const info = document.getElementById('hInfo');
+  const pag = document.getElementById('hPaginacion');
+
+  grid.innerHTML = '';
+  sinRes.style.display = 'none';
+  info.style.display = 'none';
+  pag.style.display = 'none';
+  estado.style.display = 'flex';
+  estado.innerHTML = '<svg class="h-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><p>Cargando…</p>';
+
+  try {
+    const r = await fetch(buildURL(page));
+    const data = await r.json();
+
+    hResultados = data.items || [];
+    hTotalPages = data.total_pages || 1;
+    hTotal = data.total || 0;
+    estado.style.display = 'none';
+
+    if (!hResultados.length) {
+      sinRes.style.display = 'flex';
+      return;
+    }
+
+    const desde = (page - 1) * H_LIMIT + 1;
+    const hasta = Math.min(page * H_LIMIT, hTotal);
+    document.getElementById('hInfoTexto').textContent = `Mostrando ${desde}–${hasta} de ${hTotal.toLocaleString('es-VE')} registros`;
+    info.style.display = 'flex';
+
+    grid.innerHTML = hResultados.map((r, i) => renderCard(r, i)).join('');
+    renderPaginacion();
+
+  } catch(e) {
+    estado.innerHTML = '<svg class="h-state-icon" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg><p style="color:#ef4444">Error al consultar</p>';
+  }
+}
+
+// ── Paginación ────────────────────────────────────────────────────────────────
+function renderPaginacion() {
+  const pag = document.getElementById('hPaginacion');
+  if (hTotalPages <= 1) { pag.style.display = 'none'; return; }
+  pag.style.display = 'flex';
+
+  const p = hPaginaActual;
+  const t = hTotalPages;
+
+  let pages = new Set([1, t, p]);
+  if (p > 1) pages.add(p - 1);
+  if (p < t) pages.add(p + 1);
+  pages = [...pages].sort((a,b) => a-b);
+
+  let html = '';
+  html += `<button class="page-btn" ${p===1?'disabled':''} onclick="cargarDatos(${p-1})">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>`;
+
+  let prev = null;
+  for (const n of pages) {
+    if (prev !== null && n - prev > 1) {
+      html += `<span class="page-ellipsis">…</span>`;
+    }
+    html += `<button class="page-btn ${n===p?'active':''}" onclick="cargarDatos(${n})">${n}</button>`;
+    prev = n;
+  }
+
+  html += `<button class="page-btn" ${p===t?'disabled':''} onclick="cargarDatos(${p+1})">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+  </button>`;
+
+  pag.innerHTML = html;
+}
+
+// ── Buscar / Limpiar ──────────────────────────────────────────────────────────
+function buscar() {
+  hPaginaActual = 1;
+  cargarDatos();
+}
+function limpiar() {
+  document.getElementById('hSearch').value = '';
+  hFiltroTipo = '';
+  hPaginaActual = 1;
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('filtro-todos').classList.add('active');
+  cargarDatos();
+}
+
+document.addEventListener('DOMContentLoaded', () => cargarDatos());
+
+// ── Tarjeta de registro ───────────────────────────────────────────────────────────
+function renderCard(o, index = 0) {
+  const res = o.resumen || {};
+  const placa = res.placa || '—';
+  const modelo = [res.modelo, res.anio].filter(Boolean).join(' ');
+  const cliente = res.cliente || '—';
+  const nItems = (o.items||[]).length;
+  const delay = Math.min(index * 0.03, 0.3);
+
+  return `
+  <div class="record-card" style="animation-delay: ${delay}s" onclick="abrirDetalle(${o.id})">
+    <div class="record-header">
+      <div class="record-title">
+        <span class="record-id">${htmlEscape(o.identificador_origen)||'—'}</span>
+        ${badgeTipo(o.tipo_documento)}
+      </div>
+      <span class="record-date">${fmtFecha(res.fecha)}</span>
+    </div>
+    <div class="record-body">
+      <div class="record-field">
+        <span class="field-label">PLACA</span>
+        <span class="field-value field-value-placa">${htmlEscape(placa)}</span>
+      </div>
+      <div class="record-field">
+        <span class="field-label">VEHÍCULO</span>
+        <span class="field-value">${htmlEscape(modelo)||'—'}</span>
+      </div>
+      <div class="record-field record-field-full">
+        <span class="field-label">CLIENTE</span>
+        <span class="field-value">${htmlEscape(cliente)}</span>
+      </div>
+    </div>
+    <div class="record-footer">
+      <span class="record-items">${nItems} ítem${nItems!==1?'s':''}</span>
+      <span class="record-action">Ver detalle</span>
+    </div>
+  </div>`;
+}
+
+// ── Modal detalle ─────────────────────────────────────────────────────────────
+function abrirDetalle(id) {
+  const o = hResultados.find(x => x.id === id);
+  if (!o) return;
+  const res = o.resumen || {};
+
+  document.getElementById('hModalTitle').innerHTML = `${badgeTipo(o.tipo_documento)} <span class="modal-id">${htmlEscape(o.identificador_origen)||'—'}</span> — ${fmtFecha(res.fecha)}`;
+
+  function campo(label, val) {
+    const v = val && String(val).trim() !== '' && val !== 'None' ? val : '—';
+    return `<div class="detail-field">
+      <span class="detail-label">${label}</span>
+      <span class="detail-value">${htmlEscape(String(v))}</span>
+    </div>`;
+  }
+
+  const items = o.items || [];
+  const filasItems = items.length
+    ? items.map((it, i) => `
+        <tr>
+          <td class="cell-num">${i+1}</td>
+          <td class="cell-desc">${htmlEscape(it.descripcion)||'—'}</td>
+          <td class="cell-cant">${it.cant!=null?fmtNum(it.cant):'—'}</td>
+          <td class="cell-precio">${it.precio!=null?fmtNum(it.precio):'—'}</td>
+        </tr>`).join('')
+    : '<tr><td colspan="4" class="cell-empty">Sin ítems registrados</td></tr>';
+
+  const raw = o.datos_crudos || {};
+  const rawFiltrado = Object.entries(raw).filter(([k,v]) =>
+    v !== null && v !== undefined && String(v).trim() !== '' && String(v) !== 'nan' && String(v) !== 'None'
+  );
+  const rawHtml = rawFiltrado.map(([k,v]) =>
+    `<tr><td class="cell-key">${htmlEscape(k)}</td><td class="cell-val">${htmlEscape(String(v))}</td></tr>`
+  ).join('');
+
+  document.getElementById('hModalBody').innerHTML = `
+    <div class="detail-grid">
+      ${campo('PLACA', res.placa)}
+      ${campo('VEHÍCULO', [res.modelo, res.anio].filter(Boolean).join(' '))}
+      ${campo('COLOR', res.color)}
+      ${campo('CLIENTE', res.cliente)}
+      ${campo('CÉDULA / RIF', res.cedula_rif)}
+      ${campo('TELÉFONO', res.telefono)}
+      ${campo('DOMICILIO', res.domicilio)}
+      ${campo('KILÓMETROS', res.km ? fmtNum(res.km) : '—')}
+      ${campo('N° ORDEN', res.orden)}
+    </div>
+    <div class="detail-section">
+      <h4 class="section-title">Trabajos / Repuestos</h4>
+      <div class="table-wrapper">
+        <table class="detail-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Descripción</th>
+              <th>Cant.</th>
+              <th>Precio</th>
+            </tr>
+          </thead>
+          <tbody>${filasItems}</tbody>
+        </table>
+      </div>
+    </div>
+    <details class="raw-details">
+      <summary class="raw-toggle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        Todos los campos del Excel (${rawFiltrado.length})
+      </summary>
+      <div class="table-wrapper">
+        <table class="raw-table"><tbody>${rawHtml}</tbody></table>
+      </div>
+    </details>
+    <div class="detail-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Registro de solo lectura — datos originales del Excel
+    </div>`;
+
+  document.getElementById('hModal').classList.add('open');
+}
+
+function closeHModal() { document.getElementById('hModal').classList.remove('open'); }
+function closeHModalOutside(e) { if (e.target===document.getElementById('hModal')) closeHModal(); }
+</script>
+{% endblock %}

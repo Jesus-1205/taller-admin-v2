@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% set active = 'clientes' %}
+{% block title %}Clientes — SISTEMA_GESTION_AUTOMOTRIZ{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary" onclick="openModal()">
+  <i class="bi bi-person-plus-fill"></i> Nuevo Cliente
+</button>
+{% endblock %}
+
+{% block content %}
+<!-- Filter bar -->
+<div class="filter-bar mb-20">
+  <div class="form-group" style="flex:1;min-width:220px">
+    <label class="form-label">Buscar</label>
+    <div class="search-bar">
+      <i class="bi bi-search"></i>
+      <input type="text" id="searchInput" class="form-control" placeholder="Nombre, RIF, cédula, teléfono…">
+    </div>
+  </div>
+  <div style="display:flex;align-items:flex-end;gap:8px">
+    <button class="btn btn-ghost" onclick="clearFilters()"><i class="bi bi-x-lg"></i></button>
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="items-grid" id="grid"></div>
+
+<!-- ── Modal Cliente ───────────────────────────── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Nuevo Cliente</span>
+      <button class="modal-close" onclick="closeModal()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="fId">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">RIF / Cédula *</label>
+          <div style="display:flex;gap:6px">
+            <select id="fRifTipo" class="form-select" style="width:64px;flex-shrink:0">
+              <option>V</option><option>E</option><option>J</option><option>G</option><option>P</option>
+            </select>
+            <input id="fRif" class="form-control" placeholder="12345678" style="flex:1" type="text" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Razón Social / Nombre *</label>
+          <input id="fNombre" class="form-control" placeholder="Nombre completo" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Teléfono</label>
+          <div style="display:flex;gap:6px">
+            <input id="fTelPref" class="form-control" placeholder="0424" maxlength="4" style="width:64px;flex-shrink:0" type="text" inputmode="numeric">
+            <input id="fTel" class="form-control" placeholder="1234567" style="flex:1" type="text" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Dirección</label>
+          <input id="fDir" class="form-control" placeholder="Dirección">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveCliente()"><i class="bi bi-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Modal Vehículos ─────────────────────────── -->
+<div class="modal-overlay" id="modalVehOverlay" onclick="closeVehModalOutside(event)">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="vehModalTitle">Vehículos</span>
+      <button class="modal-close" onclick="closeVehModal()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body" id="vehModalBody"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/clientes.js"></script>
+{% endblock %}

@@ -1,0 +1,49 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   nota_entrega.css — Estilos exclusivos de Nota de Entrega (y tipos
+   de documento que usen el mismo template).
+   Requiere base.css cargado previamente.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Alturas de las dos mitades (distintas a factura) ─────────────────── */
+.copia-orig { height: 13.85cm; }
+.copia-copy { height: 13.9cm;  }
+
+/* ── Columnas de precio/total (requieren !important sobre selectores
+      compuestos del template) ────────────────────────────────────────── */
+.c-precio-lbl { text-align: right !important; font-size: 6.5pt; font-weight: 700; }
+.c-bs-lbl     { text-align: right !important; font-size: 6.5pt; font-weight: 700; }
+
+/* ── Celda de total único (NE no maneja USD/Bs por separado) ──────────── */
+.c-tot-val { text-align: right; font-weight: 700; font-size: 8.5pt; }
+
+/* ── Número de documento en sección de totales ───────────────────────── */
+.c-docnum { font-weight: 900; font-size: 9pt; }
+
+/* ── Fila de totales con mayor altura (para "TOTAL A PAGAR") ─────────── */
+.ftot-tall td { height: 16pt !important; vertical-align: middle; }
+
+/* ── Área de firma en cada copia ─────────────────────────────────────── */
+.ffirma-ne td              { padding: 0; border: none; }
+.copia-orig .ffirma-ne td  { height: 0.9cm; }
+.copia-copy .ffirma-ne td  { height: 1.6cm; }
+
+/* ── Divisor vertical en barra (no usado en factura) ─────────────────── */
+.cal-divider { width: 1px; height: 22px; background: #334155; margin: 0 3px; flex-shrink: 0; }
+
+/* ── Caja de ayuda contextual (no se imprime) ────────────────────────── */
+.hint-box {
+  background: #0f172a; border-left: 3px solid #fbbf24;
+  padding: 5px 10px; font-size: 9.5px; color: #cbd5e1;
+  margin: 5px 14px 8px; border-radius: 4px;
+}
+
+/* ── Botón cerrar ventana ─────────────────────────────────────────────── */
+.btn-close {
+  background: #475569; color: #fff;
+  border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer;
+}
+
+/* ── Override de impresión: también oculta .hint-box ─────────────────── */
+@media print {
+  .hint-box { display: none !important; }
+}

@@ -1,0 +1,364 @@
+/* Estilos específicos para la página de mecánicos */
+
+/* Contenedor principal de KPIs */
+.mec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* Tarjetas de KPI */
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+}
+
+.kpi-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 20px;
+}
+
+.kpi-val {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1;
+}
+
+.kpi-lbl {
+  font-size: 11px;
+  color: var(--text3);
+  font-weight: 500;
+  margin-top: 3px;
+}
+
+/* Fila de gráficos */
+.chart-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* Contenedor de tarjetas de mecánicos */
+.mec-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* Tarjeta individual de mecánico */
+.mec-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 18px;
+  transition: box-shadow 0.15s;
+}
+
+.mec-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* Avatar del mecánico */
+.mec-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* Píldoras de estadísticas */
+.stat-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+}
+
+.stat-pill .val {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.stat-pill .lbl {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text3);
+  margin-top: 2px;
+  font-weight: 600;
+}
+
+/* Barra de progreso */
+.prog-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--surface2);
+  overflow: hidden;
+}
+
+.prog-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.6s ease;
+}
+
+/* Chips de tipo */
+.tipo-chip {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+/* Estilos específicos para elementos */
+.margen-bottom-24 {
+  margin-bottom: 24px;
+}
+
+.titulo-detalle {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text3);
+  margin-bottom: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.card-body-sin-padding {
+  padding: 0;
+}
+
+.tabla-resumen {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.tabla-resumen th {
+  padding: 10px 16px;
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabla-resumen th.texto-izquierda {
+  text-align: left;
+}
+
+.tabla-resumen th.texto-centro {
+  text-align: center;
+}
+
+.tabla-resumen th.texto-derecha {
+  text-align: right;
+}
+
+.tabla-resumen td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabla-resumen td.texto-centro {
+  text-align: center;
+}
+
+.tabla-resumen td.texto-derecha {
+  text-align: right;
+}
+
+/* Iconos en títulos */
+.icono-primario {
+  color: var(--primary);
+  margin-right: 8px;
+}
+
+/* Contenedor de gráficos */
+.contenedor-grafico {
+  height: 240px;
+}
+
+.contenedor-grafico-chico {
+  height: 200px;
+}
+
+/* Formulario */
+.form-group-span {
+  grid-column: 1 / -1;
+}
+
+.input-mayusculas {
+  text-transform: uppercase;
+}
+
+/* Estilos dinámicos para KPIs */
+.kpi-dinamico {
+  padding: 0;
+}
+
+.kpi-icon-dinamico {
+  background: var(--bg-dinamico);
+}
+
+.kpi-icon-dinamico i {
+  color: var(--color-dinamico);
+}
+
+/* Estilos para tarjetas de mecánicos */
+.mec-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.mec-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mec-nombre {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mec-contacto {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+.mec-especialidad {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-dinamico);
+}
+
+.mec-estadisticas {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.mec-montos {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 10px;
+}
+
+.mec-monto-etiqueta {
+  font-size: 10px;
+  color: var(--text3);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mec-monto-valor {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--color-dinamico);
+}
+
+.mec-promedio-valor {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text2);
+}
+
+.met-texto-derecha {
+  text-align: right;
+}
+
+.mec-tasa-info {
+  margin-bottom: 2px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--text3);
+}
+
+.mec-tasa-valor {
+  font-weight: 700;
+  color: var(--color-dinamico);
+}
+
+.mec-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.chip-factura {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.chip-nota {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+/* Tabla */
+.tabla-fila {
+  border-bottom: 1px solid var(--border);
+}
+
+.tabla-nombre {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.tabla-cedula {
+  font-size: 11px;
+  color: var(--text3);
+}
+
+.tabla-total {
+  font-weight: 700;
+}
+
+.tabla-monto {
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.tabla-promedio {
+  color: var(--text2);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .chart-row {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% set active = 'vehiculos' %}
+{% block title %}Vehículos —SISTEMA_GESTION_AUTOMOTRIZ {% endblock %}
+{% block page_title %}Vehículos{% endblock %}
+
+{% block topbar_actions %}
+<button class="btn btn-primary" onclick="openModal()">
+  <i class="bi bi-plus-lg"></i> Nuevo Vehículo
+</button>
+{% endblock %}
+
+{% block content %}
+<div class="filter-bar mb-20">
+  <div class="form-group" style="flex:1;min-width:200px">
+    <label class="form-label">Buscar</label>
+    <div class="search-bar">
+      <i class="bi bi-search"></i>
+      <input type="text" id="searchInput" class="form-control" placeholder="Placa, modelo, propietario, cédula…">
+    </div>
+  </div>
+  <div style="display:flex;align-items:flex-end;gap:8px">
+    <button class="btn btn-ghost" onclick="clearSearch()"><i class="bi bi-x-lg"></i></button>
+  </div>
+</div>
+
+<div class="items-grid" id="grid"></div>
+
+<!-- ── Modal Vehículo ──────────────────────────── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modalTitle">Nuevo Vehículo</span>
+      <button class="modal-close" onclick="closeModal()"><i class="bi bi-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="fPlacaOrig">
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label">Placa *</label>
+          <input id="fPlaca" class="form-control" placeholder="AB123CD" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Propietario *</label>
+          <div class="autocomplete-wrapper">
+            <input id="fClienteText" class="form-control" placeholder="Buscar por nombre o RIF…"
+                   autocomplete="off" oninput="buscarClienteVehAC(this.value)">
+            <div class="autocomplete-list" id="clienteVehAC"></div>
+          </div>
+          <input type="hidden" id="fCliente">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Modelo *</label>
+          <input id="fModelo" class="form-control" placeholder="COROLLA" style="text-transform:uppercase">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Año</label>
+          <input id="fAnio" class="form-control" type="number" min="1950" max="2030" placeholder="2020">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Color *</label>
+          <input id="fColor" class="form-control" placeholder="Ej: BLANCO" style="text-transform:uppercase">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveVehiculo()"><i class="bi bi-save"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/vehiculos.js"></script>
+{% endblock %}

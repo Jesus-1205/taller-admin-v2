@@ -1,0 +1,159 @@
+/* ═══════════════════════════════════════════
+   layout.css — Sidebar, topbar y estructura
+   ═══════════════════════════════════════════ */
+
+/* ── Sidebar ───────────────────────────────── */
+.sidebar {
+  position: fixed;
+  top: 0; left: 0;
+  width: var(--sidebar-w);
+  height: 100vh;
+  background: #ffffff;
+  border-right: 1px solid #e2e8f0;
+  z-index: 300;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 8px rgba(15,23,42,.06);
+}
+
+/* ── Logo / cabecera ─────────────────────── */
+.sidebar-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 0 0.8rem 0;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+.logo-img {
+  width: 150px;
+}
+
+.logo-icon { display: none; }
+
+.sidebar-brand {
+  text-align: center;
+  line-height: 1.25;
+}
+
+.sidebar-brand .brand-name {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: .01em;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.sidebar-brand .brand-sub {
+  display: block;
+  font-size: 10px;
+  color: #64748b;
+  font-weight: 500;
+  margin-top: 2px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+/* ── Navegación ──────────────────────────── */
+.sidebar-section {
+  display: block;
+  padding: 14px 16px 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: #94a3b8;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 2px;
+  text-decoration: none;
+  transition: background .15s, color .15s;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.nav-item i {
+  font-size: 15px;
+  width: 17px;
+  text-align: center;
+  flex-shrink: 0;
+  opacity: .75;
+  transition: opacity .15s;
+}
+
+.nav-item span { overflow: hidden; text-overflow: ellipsis; }
+
+.nav-item:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.nav-item:hover i { opacity: 1; }
+
+.nav-item.active {
+  background: #eef2ff;
+  color: #4f46e5;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 #6366f1;
+}
+.nav-item.active i { opacity: 1; color: #6366f1; }
+
+/* ── Footer ──────────────────────────────── */
+.sidebar-footer {
+  padding: 10px 10px 14px;
+  border-top: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+/* ── Main wrapper ──────────────────────────── */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Topbar ────────────────────────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 200;
+  height: var(--topbar-h);
+  background: rgba(240,244,248,.98);
+  box-shadow: 0 1px 0 var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  flex-shrink: 0;
+}
+
+.topbar-title   { font-size: 18px; font-weight: 700; }
+.topbar-actions { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+
+/* ── Page container ────────────────────────── */
+.page {
+  padding: 24px 28px;
+  flex: 1;
+}

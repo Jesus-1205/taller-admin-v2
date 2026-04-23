@@ -1,0 +1,90 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   factura.css — Estilos exclusivos del documento Factura.
+   Requiere base.css cargado previamente.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Alturas de las dos mitades (distintas a nota_entrega) ────────────── */
+.copia-orig { height: 14.2cm; }
+.copia-copy { height: 14.1cm; }
+
+/* ── Botón Imprimir: estado deshabilitado mientras no hay tasa ─────────── */
+.btn-imp:hover:not(:disabled) { background: #2563eb; }
+.btn-imp:disabled              { opacity: .45; cursor: not-allowed; }
+
+/* ── Input de tasa de cambio BCV ─────────────────────────────────────── */
+.tasa-inp {
+  width: 76px;
+  border: 1px solid #475569; background: #1e293b;
+  color: #fbbf24; font-size: 13px; font-weight: 800;
+  padding: 3px 5px; border-radius: 4px;
+  text-align: right; outline: none;
+  -moz-appearance: textfield;
+}
+.tasa-inp::-webkit-inner-spin-button,
+.tasa-inp::-webkit-outer-spin-button { -webkit-appearance: none; }
+.tasa-inp.ok  { border-color: #10b981; }
+.tasa-inp.err { border-color: #ef4444; }
+
+/* ── Botones divisas (Sí / No) ───────────────────────────────────────── */
+.div-btn {
+  padding: 3px 9px; border-radius: 5px; cursor: pointer;
+  font-size: 10px; font-weight: 700;
+  border: 1px solid #475569; background: #334155;
+  color: #94a3b8; transition: all .15s; white-space: nowrap;
+}
+.div-btn.active { background: #0369a1; border-color: #0ea5e9; color: #fff; }
+
+/* ── Toast de estado BCV ─────────────────────────────────────────────── */
+.bcv-toast {
+  font-size: 9.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px;
+  white-space: nowrap; min-width: 140px;
+  visibility: hidden; opacity: 0;
+  transition: opacity .2s;
+  border: 1px solid transparent;
+}
+.bcv-toast.ok  { visibility: visible; opacity: 1; background: #064e3b; color: #6ee7b7; border-color: #10b981; }
+.bcv-toast.err { visibility: visible; opacity: 1; background: #450a0a; color: #fca5a5; border-color: #ef4444; }
+
+/* ── Botón "Obtener" BCV ─────────────────────────────────────────────── */
+.btn-bcv {
+  background: #0369a1; color: #fff;
+  border: none; padding: 4px 10px;
+  border-radius: 5px; cursor: pointer;
+  font-size: 10.5px; font-weight: 700;
+  white-space: nowrap; transition: background .12s;
+}
+.btn-bcv:hover:not(:disabled) { background: #0284c7; }
+.btn-bcv:disabled              { opacity: .45; cursor: not-allowed; }
+
+/* ── Spinner de carga ────────────────────────────────────────────────── */
+.pm-spin { display: inline-block; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Columnas exclusivas de factura ──────────────────────────────────── */
+.c-precio-lbl { text-align: right; font-size: 6.5pt; font-weight: 700; }
+.c-usd-lbl    { text-align: right; font-size: 6.5pt; font-weight: 700; }
+.c-bs-lbl     { text-align: right; font-size: 6.5pt; font-weight: 700; }
+
+/* ── Celdas de totales USD y Bs ──────────────────────────────────────── */
+.c-tot-usd { text-align: right; font-weight: 700; font-size: 8.5pt; }
+.c-tot-bs  { text-align: right; font-weight: 700; font-size: 8.5pt; }
+
+/* ── Número de documento en sección de totales ───────────────────────── */
+.c-docnum { font-weight: 900; font-size: 10pt; }
+
+/* ── Divisas en totales ──────────────────────────────────────────────── */
+.c-divisas-lbl { font-size: 7pt; }
+.c-divisas-val { font-weight: 700; font-size: 7pt; color: #000; }
+
+/* ── Fila de tasa de cambio ──────────────────────────────────────────── */
+.ftasa-row td { border-bottom: .3pt solid #ccc; vertical-align: middle; padding: .1mm 1mm; height: 8.5pt; }
+.tasa-texto   { font-size: 4.8pt; color: #444; white-space: normal; line-height: 1.1; vertical-align: middle; }
+.tasa-valor   { font-size: 12pt; font-weight: 900; text-align: center; vertical-align: middle; }
+
+/* ── Área de firma en cada copia ─────────────────────────────────────── */
+.ffirma-fac td                { padding: 0; border: none; }
+.copia-orig .ffirma-fac td    { height: 2.4cm; }
+.copia-copy .ffirma-fac td    { height: 2.6cm; }
+
+/* ── Altura uniforme de filas de ítems ───────────────────────────────── */
+.grp-items tr { height: 8.5pt; }

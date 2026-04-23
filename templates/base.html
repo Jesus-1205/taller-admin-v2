@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}SISTEMA_GESTION_AUTOMOTRIZ{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+    <link rel="icon" href="/static/img/logo.svg" />
+
+    <!-- Estilos de la aplicación -->
+    <link rel="stylesheet" href="/static/css/variables.css" />
+    <link rel="stylesheet" href="/static/css/base.css" />
+    <link rel="stylesheet" href="/static/css/layout.css" />
+    <link rel="stylesheet" href="/static/css/components.css" />
+    <link rel="stylesheet" href="/static/css/utilities.css" />
+    <link rel="stylesheet" href="/static/css/animations.css" />
+    {% block head %}{% endblock %}
+  </head>
+  <body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <a href="/ordenes" style="text-decoration: none; color: inherit">
+        <div class="sidebar-logo">
+          <img
+            class="logo-img"
+            src="/static/img/logo.webp"
+            alt="SISTEMA_GESTION_AUTOMOTRIZ"
+            onerror="
+              this.style.display = 'none';
+              document.querySelector('.logo-icon').style.display = 'flex';
+            "
+          />
+          <div class="logo-icon" style="display: none">
+            <i class="bi bi-wrench-adjustable"></i>
+          </div>
+          <div class="sidebar-brand">
+            <span class="brand-name">SISTEMA_GESTION_AUTOMOTRIZ</span>
+            <span class="brand-sub">Taller Automotriz</span>
+          </div>
+        </div>
+      </a>
+      <nav>
+        <span class="sidebar-section">Gestión</span>
+        <a
+          href="/clientes"
+          class="nav-item {% if active == 'clientes' %}active{% endif %}"
+        >
+          <i class="bi bi-people-fill"></i><span>Clientes</span>
+        </a>
+        <a
+          href="/vehiculos"
+          class="nav-item {% if active == 'vehiculos' %}active{% endif %}"
+        >
+          <i class="bi bi-car-front-fill"></i><span>Vehículos</span>
+        </a>
+        <a
+          href="/ordenes"
+          class="nav-item {% if active == 'ordenes' %}active{% endif %}"
+        >
+          <i class="bi bi-file-earmark-text-fill"></i><span>Órdenes</span>
+        </a>
+        <a
+          href="/mecanicos"
+          class="nav-item {% if active == 'mecanicos' %}active{% endif %}"
+        >
+          <i class="bi bi-person-gear"></i><span>Mecánicos</span>
+        </a>
+        <span class="sidebar-section">Consultas</span>
+        <a
+          href="/historico"
+          class="nav-item {% if active == 'historico' %}active{% endif %}"
+          style="opacity: 0.8"
+        >
+          <i class="bi bi-archive"></i><span>Archivo Histórico</span>
+        </a>
+        <span class="sidebar-section">Dev</span>
+        <a href="/docs" target="_blank" class="nav-item">
+          <i class="bi bi-code-slash"></i><span>API Docs</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #d1fae5;
+            border: 1px solid #a7f3d0;
+          "
+        >
+          <span
+            style="
+              width: 7px;
+              height: 7px;
+              border-radius: 50%;
+              background: #10b981;
+              flex-shrink: 0;
+              display: inline-block;
+              box-shadow: 0 0 6px rgba(16, 185, 129, 0.6);
+            "
+          ></span>
+          <span
+            style="
+              font-size: 11.5px;
+              color: #065f46;
+              font-weight: 600;
+              letter-spacing: 0.02em;
+            "
+            >Sistema activo</span
+          >
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+      <header class="topbar">
+        <h1 class="topbar-title">{% block page_title %}{% endblock %}</h1>
+        <div class="topbar-actions">
+          <!-- Widget BCV -->
+          <div
+            id="bcvWidget"
+            onclick="fetchBCV()"
+            title="Click para actualizar"
+            style="
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              padding: 6px 14px;
+              border-radius: 8px;
+              background: var(--surface2);
+              border: 1px solid var(--border);
+              font-size: 12px;
+              cursor: pointer;
+              transition: border-color 0.3s;
+              user-select: none;
+            "
+          >
+            <!-- USD -->
+            <span style="display: flex; align-items: center; gap: 5px">
+              <span style="font-size: 13px">$</span>
+              <span style="color: var(--text2); font-weight: 500">USD</span>
+              <span id="bcvUsd" style="font-weight: 700; color: var(--text)"
+                >—</span
+              >
+            </span>
+            <span style="color: var(--border); font-size: 14px">|</span>
+            <!-- EUR -->
+            <span style="display: flex; align-items: center; gap: 5px">
+              <span style="font-size: 13px">€</span>
+              <span style="color: var(--text2); font-weight: 500">EUR</span>
+              <span id="bcvEur" style="font-weight: 700; color: var(--text)"
+                >—</span
+              >
+            </span>
+            <span style="color: var(--text3); font-size: 10px; font-weight: 500"
+              >Bs</span
+            >
+            <i
+              id="bcvSpin"
+              class="bi bi-arrow-clockwise"
+              style="color: var(--text3); font-size: 11px; display: none"
+            ></i>
+          </div>
+          {% block topbar_actions %}{% endblock %}
+        </div>
+      </header>
+      <div class="page">{% block content %}{% endblock %}</div>
+    </div>
+
+    <!-- TOASTS -->
+    <div class="toast-container" id="toasts"></div>
+    <script src="/static/js/app.js"></script>
+    <script>
+      // ── Widget BCV en topbar ─────────────────────────────
+      async function fetchBCV() {
+        const elUsd = document.getElementById("bcvUsd");
+        const elEur = document.getElementById("bcvEur");
+        const spin = document.getElementById("bcvSpin");
+        const widget = document.getElementById("bcvWidget");
+        if (!elUsd) return;
+
+        spin.style.display = "inline-block";
+        [elUsd, elEur].forEach((el) => {
+          if (el) el.style.opacity = ".4";
+        });
+
+        try {
+          const r = await fetch("/api/ordenes/tasa-bcv");
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          const d = await r.json();
+
+          if (d.error) {
+            if (elUsd) elUsd.textContent = "N/D";
+            if (elEur) elEur.textContent = "N/D";
+            widget.title = "Error BCV: " + d.error;
+          } else {
+            const fmt = (v) =>
+              parseFloat(v).toLocaleString("es-VE", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              });
+            if (elUsd)
+              elUsd.textContent = d.usd ? fmt(d.usd) : d.usd_error || "N/D";
+            if (elEur)
+              elEur.textContent = d.eur ? fmt(d.eur) : d.eur_error || "N/D";
+            widget.title = "Actualizado · click para refrescar";
+            widget.style.borderColor = "var(--success)";
+            setTimeout(() => (widget.style.borderColor = ""), 2000);
+          }
+        } catch (e) {
+          if (elUsd) elUsd.textContent = "N/D";
+          if (elEur) elEur.textContent = "N/D";
+          widget.title = "Sin conexión al BCV";
+        }
+        spin.style.display = "none";
+        [elUsd, elEur].forEach((el) => {
+          if (el) el.style.opacity = "1";
+        });
+      }
+      // Cargar automáticamente al iniciar
+      document.addEventListener("DOMContentLoaded", fetchBCV);
+    </script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

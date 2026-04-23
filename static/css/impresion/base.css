@@ -1,0 +1,210 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   base.css — Estilos compartidos entre factura.html y nota_entrega.html
+   Incluye: reset, barra de calibración, layout de página, estructura
+   de tabla (bordes/radios de los 4 grupos), filas de datos comunes.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── Reset & body ─────────────────────────────────────────────────────── */
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Arial, sans-serif;
+  font-size: 8.5pt;
+  color: #000;
+  background: #e5e7eb;
+}
+
+/* ── Barra de calibración ─────────────────────────────────────────────── */
+.cal-toolbar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 14px;
+  background: #1e293b; color: #fff; font-size: 11px;
+  flex-wrap: wrap;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.4);
+}
+.cal-title    { font-weight: 800; font-size: 13px; white-space: nowrap; margin-right: 4px; }
+.cal-section  {
+  display: flex; align-items: center; gap: 5px;
+  padding: 5px 10px;
+  background: #0f172a; border-radius: 8px;
+  border: 1px solid #334155; flex-wrap: nowrap;
+}
+.cal-section-label {
+  color: #7dd3fc; font-size: 9.5px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .06em;
+  white-space: nowrap;
+  padding-right: 4px; border-right: 1px solid #334155; margin-right: 2px;
+}
+.cal-group      { display: flex; align-items: center; gap: 3px; }
+.cal-field-label{ color: #94a3b8; font-size: 9.5px; white-space: nowrap; }
+.cal-divider    { width: 1px; height: 22px; background: #334155; margin: 0 3px; flex-shrink: 0; }
+
+/* ── Inputs numéricos de calibración ──────────────────────────────────── */
+.mm-input {
+  width: 48px;
+  border: 1px solid #475569; background: #1e293b;
+  color: #fbbf24; font-size: 12px; font-weight: 700;
+  padding: 3px 4px 3px 6px; border-radius: 4px;
+  text-align: right; outline: none;
+  -moz-appearance: textfield;
+}
+.mm-input::-webkit-inner-spin-button,
+.mm-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.mm-input:focus { border-color: #6366f1; box-shadow: 0 0 0 2px rgba(99,102,241,.3); }
+.mm-unit { color: #64748b; font-size: 9px; margin-left: -1px; }
+
+/* ── Botones ± de calibración ─────────────────────────────────────────── */
+.adj-btn {
+  background: #334155; color: #e2e8f0;
+  border: 1px solid #475569;
+  width: 22px; height: 22px; border-radius: 4px;
+  cursor: pointer; font-size: 15px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; flex-shrink: 0;
+  transition: background .12s; user-select: none;
+}
+.adj-btn:hover  { background: #4f46e5; border-color: #6366f1; }
+.adj-btn:active { background: #3730a3; }
+
+/* ── Botones de acción (barra de calibración) ─────────────────────────── */
+.btn-copy {
+  background: #065f46; color: #6ee7b7;
+  border: 1px solid #10b981; padding: 5px 12px;
+  border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 700;
+  white-space: nowrap; transition: background .12s;
+}
+.btn-copy:hover { background: #047857; }
+
+.btn-fix {
+  background: #1e3a5f; color: #93c5fd;
+  border: 1px solid #3b82f6; padding: 5px 12px;
+  border-radius: 6px; cursor: pointer; font-size: 11px; font-weight: 700;
+  white-space: nowrap; transition: background .12s;
+}
+.btn-fix:hover { background: #1d4ed8; color: #fff; border-color: #6366f1; }
+
+.btn-imp {
+  background: #1d4ed8; color: #fff;
+  border: none; padding: 6px 16px;
+  border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 700;
+  white-space: nowrap; transition: background .12s;
+}
+.btn-imp:hover { background: #2563eb; }
+
+/* ── Layout de página ─────────────────────────────────────────────────── */
+@page { size: letter portrait; margin: 0; }
+.hoja {
+  width: 21.59cm; height: 27.94cm;
+  background: white;
+  margin: .5cm auto; overflow: hidden;
+  padding: 0 0.75cm;
+}
+.separador-corte { height: 0; border-top: 1.2pt dashed #999; margin: 0; }
+.copia-wrap      { overflow: hidden; display: block; }
+
+/* ── Tabla de documento ───────────────────────────────────────────────── */
+.doc-table {
+  width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed;
+}
+
+/* Bordes y radios — grupo HEADER */
+.grp-header tr>td:first-child { border-left:  .9pt solid #000; }
+.grp-header tr>td:last-child  { border-right: .9pt solid #000; }
+.grp-header tr:first-child>td { border-top:   .9pt solid #000; }
+.grp-header tr:last-child >td { border-bottom:.9pt solid #000; }
+.grp-header tr:first-child>td:first-child { border-top-left-radius:     1.3mm; }
+.grp-header tr:first-child>td:last-child  { border-top-right-radius:    1.3mm; }
+.grp-header tr:last-child >td:first-child { border-bottom-left-radius:  1.3mm; }
+.grp-header tr:last-child >td:last-child  { border-bottom-right-radius: 1.3mm; }
+
+/* Bordes y radios — grupo THEAD */
+.grp-thead tr>td:first-child { border-left:  .9pt solid #000; }
+.grp-thead tr>td:last-child  { border-right: .9pt solid #000; }
+.grp-thead tr:first-child>td { border-top:   .9pt solid #000; }
+.grp-thead tr:last-child >td { border-bottom:.9pt solid #000; }
+.grp-thead tr:first-child>td:first-child { border-top-left-radius:     1.3mm; }
+.grp-thead tr:first-child>td:last-child  { border-top-right-radius:    1.3mm; }
+.grp-thead tr:last-child >td:first-child { border-bottom-left-radius:  1.3mm; }
+.grp-thead tr:last-child >td:last-child  { border-bottom-right-radius: 1.3mm; }
+
+/* Bordes y radios — grupo ITEMS */
+.grp-items tr>td:first-child { border-left:  .9pt solid #000; }
+.grp-items tr>td:last-child  { border-right: .9pt solid #000; }
+.grp-items tr:first-child>td { border-top:   .9pt solid #000; }
+.grp-items tr:last-child >td { border-bottom:.9pt solid #000; }
+.grp-items tr:first-child>td:first-child { border-top-left-radius:     1.3mm; }
+.grp-items tr:first-child>td:last-child  { border-top-right-radius:    1.3mm; }
+.grp-items tr:last-child >td:first-child { border-bottom-left-radius:  1.3mm; }
+.grp-items tr:last-child >td:last-child  { border-bottom-right-radius: 1.3mm; }
+
+/* Bordes y radios — grupo FOOTER (recuadro 4) */
+.grp-footer tr>.box4-start { border-left:  .9pt solid #000; }
+.grp-footer tr>.box4-end   { border-right: .9pt solid #000; }
+.grp-footer tr:first-child>.box4-start,
+.grp-footer tr:first-child>.box4-mid,
+.grp-footer tr:first-child>.box4-end   { border-top:    .9pt solid #000; }
+.grp-footer tr:last-child >.box4-start,
+.grp-footer tr:last-child >.box4-mid,
+.grp-footer tr:last-child >.box4-end   { border-bottom: .9pt solid #000; }
+.grp-footer tr:first-child>.box4-start { border-top-left-radius:     1.3mm; }
+.grp-footer tr:first-child>.box4-end   { border-top-right-radius:    1.3mm; }
+.grp-footer tr:last-child >.box4-start { border-bottom-left-radius:  1.3mm; }
+.grp-footer tr:last-child >.box4-end   { border-bottom-right-radius: 1.3mm; }
+
+/* ── Filas de datos del encabezado ────────────────────────────────────── */
+.fdat td {
+  height: 8.5pt; padding: 0.1mm 1mm;
+  border-bottom: .4pt solid #aaa;
+  vertical-align: middle; overflow: hidden; white-space: nowrap;
+}
+.fdir td {
+  white-space: normal !important; overflow: visible !important;
+  height: 8.5pt !important; max-height: 12pt !important;
+}
+.fhdr td { height: 8pt; font-size: 6pt; color: #444; border-bottom: none; }
+.fveh td { height: 8pt !important; font-size: 6.8pt; }
+.fsep td { height: 1pt; border: none; padding: 0; }
+
+/* ── Tipografía de celdas ─────────────────────────────────────────────── */
+.lbl      { font-size: 6.8pt; color: #333; white-space: nowrap; }
+.val      { font-weight: 700; font-size: 8.5pt; }
+.val-right{ text-align: right !important; }
+.c-nowrap { white-space: nowrap !important; }
+.c-empty  { border-bottom: none !important; }
+
+/* ── Cabecera de tabla de ítems ───────────────────────────────────────── */
+.fthead td {
+  height: 11pt; padding: .3mm 1mm;
+  font-size: 7pt; font-weight: 700; text-align: left;
+  border-top: .8pt solid #000; border-bottom: .8pt solid #000;
+  background: #f3f4f6;
+}
+.c-item { text-align: left; font-size: 7pt; }
+.c-cant { text-align: left; }
+.c-desc { text-align: left; }
+
+/* ── Filas de ítems ───────────────────────────────────────────────────── */
+.fdet td {
+  height: 8.5pt; padding: .1mm 1mm;
+  border-bottom: .3pt solid #ccc;
+  vertical-align: middle; overflow: hidden;
+}
+.fvacia td { border-bottom: .3pt solid #ddd; }
+.c-num  { text-align: right; }
+.c-dash { text-align: right; color: #777; }
+
+/* ── Filas de totales ─────────────────────────────────────────────────── */
+.ftot td {
+  height: 8.5pt; padding: .1mm 1mm;
+  border-bottom: .3pt solid #ccc;
+  vertical-align: middle;
+}
+.c-tot-label { text-align: left; font-size: 7pt; }
+.c-tot-final { font-weight: 900; font-size: 8pt; border-top: .8pt solid #000 !important; }
+
+/* ── Impresión ────────────────────────────────────────────────────────── */
+@media print {
+  .cal-toolbar, .separador-corte { display: none !important; }
+  body  { background: white; }
+  .hoja { margin: 0; box-shadow: none; }
+}

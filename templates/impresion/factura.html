@@ -1,0 +1,177 @@
+{#
+  templates/impresion/factura.html
+  Contexto recibido desde imprimir_orden():
+    num, fecha_str, cli_nombre, cli_rif, cli_dir, cli_tel,
+    veh_modelo, veh_color, veh_anio, veh_placa, kilometraje,
+    items_json  (JSON string → insertar con | safe en el bloque de datos)
+
+  Recursos externos:
+    /static/css/impresion/base.css    — toolbar + tabla compartida
+    /static/css/impresion/factura.css — estilos exclusivos de factura
+    /static/js/impresion/factura.js   — BCV, divisas, recalcular, calibración
+#}
+{# ══ Macro: genera una copia del documento (orig o copia) ════════════════
+   Parámetros del macro reemplazan los de la función Python factura_copia().
+   Variables de datos (cli_nombre, num…) vienen del contexto del template. #}
+{% macro factura_copia(etiqueta, membrete_h='3.5cm', firma_h='2.5cm') %}
+<table class="doc-table">
+  <colgroup>
+    <col style="width:9.97%">
+    <col style="width:9.68%">
+    <col style="width:11.56%">
+    <col style="width:13.15%">
+    <col style="width:10.98%">
+    <col style="width:9.68%">
+    <col style="width:16.04%">
+    <col style="width:18.93%">
+  </colgroup>
+
+  <!-- ── MEMBRETE: espacio para logo/datos pre-impresos ── -->
+  <tbody>
+    <tr><td colspan="8" class="membrete-fac" style="height:{{ membrete_h }};border:none;padding:0"></td></tr>
+  </tbody>
+
+  <!-- ══ RECUADRO 1: Encabezado datos cliente ══ -->
+  <tbody class="grp-header">
+    <tr class="fdat fhdr">
+      <td colspan="4" class="lbl">Nombre o Razon Social</td>
+      <td colspan="2" class="lbl">Cedula o Rif.:</td>
+      <td class="lbl">FECHA:</td>
+      <td class="lbl val-right">&#160;</td>
+    </tr>
+    <tr class="fdat">
+      <td colspan="4" class="val">{{ cli_nombre }}</td>
+      <td colspan="2" class="val">{{ cli_rif }}</td>
+      <td colspan="2" class="val val-right">{{ fecha_str }}</td>
+    </tr>
+    <tr class="fdat fhdr">
+      <td colspan="5" class="lbl">Domicilio Fiscal:</td>
+      <td colspan="3" class="lbl">Telefono:</td>
+    </tr>
+    <tr class="fdat fdir">
+      <td colspan="5" class="val">{{ cli_dir }}</td>
+      <td colspan="3" class="val">{{ cli_tel }}</td>
+    </tr>
+    <tr class="fdat fveh">
+      <td class="lbl">Modelo</td>
+      <td class="val" colspan="2">{{ veh_modelo }}</td>
+      <td class="lbl">Color</td>
+      <td class="val">{{ veh_color }}</td>
+      <td class="lbl">A&#241;o</td>
+      <td class="val">{{ veh_anio }}</td>
+      <td><span class="lbl">Placa</span>&nbsp;<span class="val">{{ veh_placa }}</span></td>
+    </tr>
+    <tr class="fdat fveh">
+      <td colspan="2" class="lbl">Garant&#237;a:</td>
+      <td class="val">No</td>
+      <td class="lbl">Kilometraje:</td>
+      <td colspan="4" class="val">{{ kilometraje or "—" }}</td>
+    </tr>
+  </tbody>
+
+  <!-- ── Separador entre recuadro 1 y 2 ── -->
+  <tbody class="grp-sep"><tr class="fsep"><td colspan="8"></td></tr></tbody>
+
+  <!-- ══ RECUADRO 2: Cabecera de tabla ══ -->
+  <tbody class="grp-thead">
+    <tr class="fthead">
+      <td class="c-item">Item</td>
+      <td class="c-cant">Cant.</td>
+      <td colspan="3" class="c-desc">Concepto o Descripcion</td>
+      <td class="c-precio-lbl">Precio<br>Unitario</td>
+      <td class="c-usd-lbl">Total USD</td>
+      <td class="c-bs-lbl">Total Bs.</td>
+    </tr>
+  </tbody>
+
+  <!-- ══ RECUADRO 3: Filas de ítems (llenado por JS) ══ -->
+  <tbody id="tbody-items-{{ etiqueta }}" class="grp-items"></tbody>
+
+  <!-- ══ RECUADRO 4: Totales (llenado por JS) ══ -->
+  <tbody id="tbody-totales-{{ etiqueta }}" class="grp-footer"></tbody>
+
+</table>
+{% endmacro %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Factura #{{ num }}</title>
+<link rel="stylesheet" href="/static/css/impresion/base.css">
+<link rel="stylesheet" href="/static/css/impresion/factura.css">
+</head>
+<body>
+
+<!-- ══ Barra de calibración (no se imprime) ══ -->
+<div class="cal-toolbar" id="cal-toolbar">
+
+  <span class="cal-title">&#128424; Factura #{{ num }}</span>
+
+  <!-- Tasa BCV -->
+  <div class="cal-section">
+    <span class="cal-section-label">&#x1F4B1;&nbsp;BCV</span>
+    <span style="color:#94a3b8;font-size:9.5px;white-space:nowrap">Bs</span>
+    <input class="tasa-inp" id="tasa-input" type="number" min="1" step="0.001"
+           placeholder="0.000" oninput="onTasaInput(this)">
+    <button class="btn-bcv" id="btn-bcv" onclick="fetchTasaBCV()">&#x1F4E1; Obtener</button>
+    <span class="bcv-toast" id="bcv-toast"></span>
+  </div>
+
+  <!-- Divisas -->
+  <div class="cal-section">
+    <span class="cal-section-label">&#x1F4B5;&nbsp;Divisas</span>
+    <button class="div-btn active" id="div-no"     onclick="setDivisas(false)">&#x2717; No</button>
+    <button class="div-btn"        id="div-si-btn" onclick="setDivisas(true)">&#x2713; S&#237;</button>
+  </div>
+
+  <!-- ▲ ORIGINAL -->
+  <div class="cal-section">
+    <span class="cal-section-label">&#x25B2;&nbsp;Original</span>
+    <div class="cal-group">
+      <span class="cal-field-label">Membrete</span>
+      <button class="adj-btn" onclick="ajustarFac('orig','membrete',-0.5)" title="-0.5 mm">&#x2212;</button>
+      <input  class="mm-input" id="fac-orig-membrete" type="number" step="0.1" min="0" max="100"
+              oninput="setMMFac('orig','membrete',this.value)">
+      <span class="mm-unit">mm</span>
+      <button class="adj-btn" onclick="ajustarFac('orig','membrete', 0.5)" title="+0.5 mm">+</button>
+    </div>
+  </div>
+
+  <!-- ▼ COPIA -->
+  <div class="cal-section">
+    <span class="cal-section-label">&#x25BC;&nbsp;Copia</span>
+    <div class="cal-group">
+      <span class="cal-field-label">Membrete</span>
+      <button class="adj-btn" onclick="ajustarFac('copia','membrete',-0.5)" title="-0.5 mm">&#x2212;</button>
+      <input  class="mm-input" id="fac-copia-membrete" type="number" step="0.1" min="0" max="100"
+              oninput="setMMFac('copia','membrete',this.value)">
+      <span class="mm-unit">mm</span>
+      <button class="adj-btn" onclick="ajustarFac('copia','membrete', 0.5)" title="+0.5 mm">+</button>
+    </div>
+  </div>
+
+  <button class="btn-copy" onclick="copiarValoresFac()">&#x1F4CB; Copiar</button>
+  <button class="btn-fix"  id="fac-btn-fix" onclick="fijarFac()">&#x1F4BE; Fijar</button>
+  <button class="btn-imp"  id="btn-imprimir" onclick="imprimirFac()" disabled>&#128424; Imprimir</button>
+
+  <span style="margin-left:auto;color:#475569;font-size:9px;white-space:nowrap">
+    &#x26A0;&#xFE0F; M&#225;rgenes &#x2192; <strong style="color:#fbbf24">Ninguno</strong> al imprimir
+  </span>
+</div>
+
+<div class="hoja">
+  <div class="copia-wrap copia-orig">{{ factura_copia("orig",  "3.5cm", "2.4cm") }}</div>
+  <div class="separador-corte"></div>
+  <div class="copia-wrap copia-copy">{{ factura_copia("copia", "3.3cm", "2.6cm") }}</div>
+</div>
+
+<!-- Datos inyectados por el servidor — deben cargarse ANTES de factura.js -->
+<script>
+const ITEMS   = {{ items_json | safe }};
+const NUM_DOC = "{{ num }}";
+const FECHA   = "{{ fecha_str }}";
+let   divisas = false;
+</script>
+<script src="/static/js/impresion/factura.js" defer></script>
+</body>
+</html>

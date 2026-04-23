@@ -1,0 +1,16 @@
+
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Base de Datos local
+*.db
+!test/Taller_DB_TEST_2026.db
+*.sqlite3
+
+# Configuración de entorno
+.env
+
+static/img/logo.svg
+static/img/logo.webp

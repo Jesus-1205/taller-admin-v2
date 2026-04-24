@@ -6,7 +6,7 @@ Aplicación web completa para la gestión de un taller automotriz: clientes, veh
 
 ### Gestión de Órdenes (Dashboard Principal)
 ![Gestión de Órdenes](test/img/ordenes_grid.png)
-*Panel central para el seguimiento de vehículos y estatus de reparación.*
+*Panel central para el seguimiento de vehículos.*
 
 | Nueva Orden de Trabajo | Detalle y Edición |
 | :---: | :---: |
